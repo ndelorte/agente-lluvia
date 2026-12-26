@@ -1,0 +1,36 @@
+{
+  "name": "agente-lluvia",
+  "version": "1.0.0",
+  "description": "Agente de IA que propone cómo reprogramar los turnos de un club de tenis cuando llueve, con aprobación humana (datos ficticios)",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "postinstall": "git submodule update --init && npm ci --prefix vendor/mcp-club --omit=dev",
+    "agente": "node src/index.ts",
+    "revisar": "node src/index.ts --revisar",
+    "evaluar": "node evaluacion/correr.ts",
+    "informe": "node evaluacion/informe.ts",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.358",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
