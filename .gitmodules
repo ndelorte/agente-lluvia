@@ -1,0 +1,3 @@
+[submodule "vendor/mcp-club"]
+	path = vendor/mcp-club
+	url = https://github.com/ndelorte/mcp-club.git

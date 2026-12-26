@@ -1,0 +1,8 @@
+package-lock.json
+vendor/
+corridas/
+salidas/
+.claude/
+# Registros copiados tal cual
+evaluacion/resultados/
+docs/ejemplo/
