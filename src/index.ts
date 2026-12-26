@@ -1,63 +1,59 @@
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import * as z from "zod";
 import { correrAgente } from "./agente.ts";
 import { personaEnTerminal, revisarYGuardar } from "./aprobacion.ts";
 import { type Club, conectarClub, MCP_CLUB } from "./club.ts";
-import { describir, type Propuesta } from "./propuesta.ts";
-import { guardarCorrida, leerPropuesta, nuevoId } from "./registro.ts";
+import type { Propuesta } from "./propuesta.ts";
+import { anotarDecision, guardarCorrida, leerPropuesta, nuevoId } from "./registro.ts";
 
-const CORRIDAS = fileURLToPath(new URL("../corridas", import.meta.url));
-const SALIDAS = fileURLToPath(new URL("../salidas", import.meta.url));
+const CORRIDAS = resolve("corridas");
+const SALIDAS = resolve("salidas");
 /** Los turnos de ejemplo son de marzo de 2027: el "hoy" también es de ejemplo. */
 const HOY_DE_EJEMPLO = "2027-03-22";
-const PREGUNTAS_MAXIMAS = 3;
+const RONDAS_MAXIMAS = 3;
 
 const USO = `Uso:
   npm run agente -- "el miércoles llueve de 18 a 21" [--hoy 2027-03-22]
   npm run revisar -- <id de la corrida>`;
 
 async function proponer(avisoInicial: string, hoy: string, club: Club): Promise<Propuesta | null> {
-  const persona = personaEnTerminal();
   let aviso = avisoInicial;
-  for (let i = 0; i < PREGUNTAS_MAXIMAS; i++) {
+  for (let ronda = 1; ; ronda++) {
     console.log("Armando la propuesta (suele tardar menos de un minuto)...\n");
     const id = nuevoId();
     const corrida = await correrAgente(aviso, hoy, club, MCP_CLUB);
     const propuesta = guardarCorrida(CORRIDAS, id, aviso, hoy, corrida);
     console.log(`Registro: corridas/${id}/registro.md\n`);
-    if (propuesta) return propuesta;
     if (corrida.final.tipo === "falla") throw new Error(corrida.final.motivo);
-    if (corrida.final.tipo === "consulta") {
-      const { pregunta } = corrida.final;
-      console.log(`El agente pregunta: ${pregunta.replace(/[^\P{C}\n]/gu, " ")}`);
-      const respuesta = await persona?.preguntar("Tu respuesta (vacía para salir): ");
-      if (!respuesta?.trim()) return null;
-      aviso += `\n\nVos preguntaste: ${pregunta}\nRespuesta: ${respuesta.trim()}`;
-    }
+    if (corrida.final.tipo === "propuesta") return propuesta;
+
+    const { pregunta } = corrida.final;
+    console.log(`El agente pregunta: ${pregunta.replace(/[^\P{C}\n]/gu, " ")}`);
+    if (ronda === RONDAS_MAXIMAS) return null;
+    const respuesta = await personaEnTerminal.preguntar("Tu respuesta (vacía para salir): ");
+    if (!respuesta?.trim()) return null;
+    aviso += `\n\nVos preguntaste: ${pregunta}\nRespuesta: ${respuesta.trim()}`;
   }
-  console.log("Demasiadas preguntas. Probá con un aviso más completo.");
-  return null;
 }
 
 async function revisar(propuesta: Propuesta, club: Club) {
-  const persona = personaEnTerminal();
-  if (!persona) {
-    console.log(describir(propuesta));
-    console.log(
-      `\nQueda pendiente: solo se aprueba desde una terminal interactiva, con\n  npm run revisar -- ${propuesta.id}`,
-    );
+  const { id } = propuesta;
+  const r = await revisarYGuardar(propuesta, club, personaEnTerminal, SALIDAS);
+  if (r.estado === "pendiente") {
+    console.log(`\nNo se guardó nada. ${r.motivo}`);
     return;
   }
-  const r = await revisarYGuardar(propuesta, club, persona, SALIDAS);
-  if (r.estado === "guardada") {
-    console.log(`\nGuardado en salidas/${propuesta.id}/ (${r.aprobados.length} aprobados).`);
-    console.log("No se mandó ningún aviso ni se cambió ningún turno: eso lo hacés vos.");
-  } else if (r.estado === "rechazada") {
+  if (r.estado === "rechazada") {
+    anotarDecision(CORRIDAS, id, "Rechazada.");
     console.log("\nRechazada. No se guardó nada.");
-  } else {
-    console.log(`\nNo se guardó nada. ${r.motivo}`);
+    return;
   }
+  anotarDecision(CORRIDAS, id, `Aprobados: ${r.aprobados.join(", ")}.`);
+  console.log(`\nGuardado en salidas/${id}/ (${r.aprobados.length} aprobados).`);
+  console.log(
+    "No se mandó ningún aviso ni se cambió ningún turno: eso lo hacés vos. Cargá los cambios antes de otra corrida, porque el agente no sabe qué lugares ya ofreciste.",
+  );
 }
 
 const { values, positionals } = parseArgs({

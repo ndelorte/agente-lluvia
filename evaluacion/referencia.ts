@@ -40,7 +40,7 @@ function buscarHoras(texto: string) {
 }
 
 function plantilla(c: Caso): string {
-  const inicio = `Hola. Por la lluvia se suspende tu turno del ${fechaLarga(c.original.fecha)}.`;
+  const inicio = `Hola, ${c.titular}. Por la lluvia se suspende tu turno del ${fechaLarga(c.original.fecha)}.`;
   if (!c.nuevo) return `${inicio} El club te va a contactar.`;
   const { fecha, desde, canchas } = c.nuevo;
   const donde = canchas.length === 1 ? "la cancha" : "las canchas";

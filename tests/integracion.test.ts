@@ -54,7 +54,7 @@ describe("registro", () => {
       const registro = readFileSync(join(carpeta, "c1", "registro.md"), "utf8");
       expect(registro).toMatch(/## Paso 1: x \(error\)[\s\S]*Afectados: 7[\s\S]*1\.5 s, 10 tokens/);
 
-      expect(() => leerPropuesta(carpeta, "../c1")).toThrow();
+      expect(() => leerPropuesta(carpeta, "../c1")).toThrow(/No hay una propuesta/);
       writeFileSync(join(carpeta, "c1", "propuesta.json"), '{"id":"c1"}');
       expect(() => leerPropuesta(carpeta, "c1")).toThrow();
     } finally {

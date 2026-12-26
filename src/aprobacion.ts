@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
+import { setTimeout } from "node:timers/promises";
 import type { Club } from "./club.ts";
 import { validarPlan } from "./dominio/validar.ts";
 import { describir, type Propuesta, revisarMensajes } from "./propuesta.ts";
@@ -22,28 +23,42 @@ export type Resultado =
   | { estado: "rechazada" }
   | { estado: "pendiente"; motivo: string };
 
-/** Solo una terminal interactiva cuenta como persona: un texto entubado no puede aprobar nada. */
-export function personaEnTerminal(): Persona | null {
-  if (!process.stdin.isTTY || !process.stdout.isTTY) return null;
-  return {
-    mostrar: (texto) => {
-      console.log(texto);
-    },
-    preguntar: async (pregunta) => {
-      const consola = createInterface({ input: process.stdin, output: process.stdout });
-      const cierre = new Promise<null>((listo) => {
-        consola.once("close", () => {
-          listo(null);
-        });
-      });
-      try {
-        return await Promise.race([consola.question(pregunta), cierre]);
-      } finally {
-        consola.close();
-      }
-    },
-  };
+/**
+ * Tira lo que se haya tecleado antes de la pregunta. Sin esto, un "aprobar" escrito mientras el
+ * agente trabajaba aprobaría una propuesta que nadie llegó a leer.
+ */
+async function descartarLoTecleado() {
+  const { stdin } = process;
+  const nada = () => undefined;
+  stdin.setRawMode(true);
+  stdin.on("data", nada);
+  await setTimeout(100);
+  stdin.off("data", nada);
+  stdin.pause();
+  stdin.setRawMode(false);
 }
+
+/** Solo una terminal interactiva cuenta como persona: un texto entubado no contesta nada. */
+export const personaEnTerminal: Persona = {
+  mostrar: (texto) => {
+    console.log(texto);
+  },
+  preguntar: async (pregunta) => {
+    if (!process.stdin.isTTY || !process.stdout.isTTY) return null;
+    await descartarLoTecleado();
+    const consola = createInterface({ input: process.stdin, output: process.stdout });
+    const cierre = new Promise<null>((listo) => {
+      consola.once("close", () => {
+        listo(null);
+      });
+    });
+    try {
+      return await Promise.race([consola.question(pregunta), cierre]);
+    } finally {
+      consola.close();
+    }
+  },
+};
 
 export async function revisarYGuardar(
   propuesta: Propuesta,
@@ -64,7 +79,11 @@ export async function revisarYGuardar(
     return { estado: "pendiente", motivo: "No hay nada para aprobar." };
 
   const aprobados = await decidir(fija, persona);
-  if (aprobados === null) return { estado: "pendiente", motivo: "No hubo respuesta." };
+  if (aprobados === null)
+    return {
+      estado: "pendiente",
+      motivo: `Queda pendiente. Se aprueba desde una terminal interactiva, con\n  npm run revisar -- ${fija.id}`,
+    };
   if (aprobados.length === 0) return { estado: "rechazada" };
 
   // Entre que se armó y que se aprobó, alguien pudo haber ocupado un lugar.

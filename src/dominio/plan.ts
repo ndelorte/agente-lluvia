@@ -1,10 +1,10 @@
 import * as z from "zod";
-import { type Club, ErrorClub } from "../club.ts";
+import { type CanchaLibre, type Club, ErrorClub, type Turno } from "../club.ts";
 import {
+  compartenPersona,
   esFinDeSemana,
   franja,
   type Lluvia,
-  ocupante,
   plazoEnDias,
   REGLAS,
   type TipoReubicable,
@@ -13,7 +13,7 @@ import {
 import { aHora, aMinutos, seSolapan, sumarDias, type Tramo } from "./tiempo.ts";
 
 const fecha = z.iso.date();
-const hora = z.string().regex(/^([01]\d|2[0-3]):(00|30)$/);
+const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: "la hora se escribe HH:MM" });
 
 /** Lo que se entendió del aviso. Es lo único que el modelo decide sobre el plan. */
 export const esquemaPedido = z.strictObject({
@@ -83,6 +83,7 @@ export async function casosAfectados(club: Club, lluvias: Lluvia[]): Promise<Cas
       if (serie) {
         serie.turnos.push(t.id);
         serie.original.canchas.push(t.cancha);
+        if (t.hasta > serie.original.hasta) serie.original.hasta = t.hasta;
       } else {
         casos.push({
           id: t.id,
@@ -139,17 +140,21 @@ export async function calcularPlan(club: Club, pedido: Pedido, hoy: string): Pro
     for (let i = 0; i <= plazoEnDias(caso.tipo); i++) {
       const dia = sumarDias(caso.original.fecha, i);
       if (!diaPermitido(caso.tipo, dia, pedido) || diasSinDatos.has(dia)) continue;
+      let turnos: Turno[];
       try {
-        const lugar = await mejorLugar(club, caso, dia, pedido, dados, afectados);
-        if (!lugar) continue;
-        caso.nuevo = lugar;
-        caso.estado = "reubicado";
-        dados.push({ caso, lugar });
-        break;
+        turnos = await club.turnosDelDia(dia);
       } catch (error) {
         if (!(error instanceof ErrorClub)) throw error;
         diasSinDatos.set(dia, error.message);
+        continue;
       }
+      const otros = turnos.filter((t) => !afectados.has(t.id));
+      const lugar = await mejorLugar(club, caso, dia, pedido, dados, otros);
+      if (!lugar) continue;
+      caso.nuevo = lugar;
+      caso.estado = "reubicado";
+      dados.push({ caso, lugar });
+      break;
     }
   }
   return {
@@ -166,33 +171,41 @@ function diaPermitido(tipo: TipoReubicable, dia: string, pedido: Pedido): boolea
   return tipo !== "liga" || esFinDeSemana(dia);
 }
 
+/** El club solo busca turnos de 1 a 4 horas: con otra duración, ese caso no tiene lugar. */
+async function libres(club: Club, dia: string, duracion: number): Promise<CanchaLibre[]> {
+  try {
+    return await club.canchasLibres(dia, duracion);
+  } catch (error) {
+    if (error instanceof ErrorClub) return [];
+    throw error;
+  }
+}
+
 async function mejorLugar(
   club: Club,
   caso: Caso,
   dia: string,
   pedido: Pedido,
   dados: { caso: Caso; lugar: Lugar }[],
-  afectados: Set<string>,
+  /** Los turnos de ese día que siguen en pie. */
+  otros: Turno[],
 ): Promise<Lugar | null> {
   const original = tramo(caso.original);
   const duracion = original.hasta - original.desde;
-  const persona = ocupante(caso);
 
   /** Tramos de ese día en los que no puede: canchas mojadas u otro turno de la misma persona. */
   const impedidos = [
     ...tramosMojados(pedido.lluvias, dia),
-    ...(await club.turnosDelDia(dia))
-      .filter((t) => !afectados.has(t.id) && ocupante(t) === persona)
-      .map(tramo),
+    ...otros.filter((t) => compartenPersona(t, caso)).map(tramo),
     ...dados
-      .filter((d) => d.lugar.fecha === dia && ocupante(d.caso) === persona)
+      .filter((d) => d.lugar.fecha === dia && compartenPersona(d.caso, caso))
       .map((d) => tramo(d.lugar)),
   ];
   const tomados = dados.filter((d) => d.lugar.fecha === dia).map((d) => d.lugar);
 
   /** Canchas disponibles para cada hora de inicio. */
   const opciones = new Map<number, number[]>();
-  for (const { cancha, inicios } of await club.canchasLibres(dia, duracion)) {
+  for (const { cancha, inicios } of await libres(club, dia, duracion)) {
     for (const hora of inicios) {
       const desde = aMinutos(hora);
       const posible = { desde, hasta: desde + duracion };

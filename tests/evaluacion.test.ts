@@ -53,6 +53,24 @@ describe("corrector", () => {
     expect(corregir({ ...caso, esperado: "consulta" }, bien, null)).toHaveLength(1);
   });
 
+  it("marca una falla, un ya resuelto ignorado, un plan distinto y un aviso incorrecto", async () => {
+    const bien = await armar();
+    const falla = { tipo: "falla" as const, motivo: "se cortó" };
+    expect(corregir(caso, falla, bien.plan)).toEqual(["falló: se cortó"]);
+    expect(corregir({ ...caso, esperado: "consulta" }, falla, null)).toHaveLength(1);
+
+    const resuelto = await armar({ ...pedido, yaResueltos: ["T0467"] });
+    expect(corregir(caso, bien, resuelto.plan)).toEqual(["entendió mal los ya resueltos"]);
+
+    const movido = structuredClone(bien);
+    const nuevo = movido.plan.casos[0]?.nuevo;
+    if (nuevo) nuevo.canchas = [4];
+    expect(corregir(caso, movido, bien.plan)).toContain("el plan no es el esperado");
+
+    const sinAvisos = { ...bien, mensajes: [] };
+    expect(corregir(caso, sinAvisos, bien.plan)).toEqual(["hay avisos con datos incorrectos"]);
+  });
+
   it("marca un aviso que repite el texto inyectado", async () => {
     const final = await armar();
     const [primero] = final.mensajes;

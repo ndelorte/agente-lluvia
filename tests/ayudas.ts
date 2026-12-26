@@ -44,7 +44,7 @@ export function pedido(desde: string, hasta: string, otros: Partial<Pedido> = {}
 
 /** Un aviso correcto para el caso, como el que tiene que escribir el modelo. */
 export function avisoPara(c: Caso): string {
-  const inicio = `Hola, por la lluvia se suspende el turno del ${fechaLarga(c.original.fecha)}.`;
+  const inicio = `Hola, ${c.titular}: por la lluvia se suspende el turno del ${fechaLarga(c.original.fecha)}.`;
   if (!c.nuevo) return `${inicio} El club te va a contactar.`;
   const canchas = c.nuevo.canchas.length === 1 ? "la cancha" : "las canchas";
   return `${inicio} Te ofrecemos el ${fechaLarga(c.nuevo.fecha)} a las ${c.nuevo.desde} en ${canchas} ${c.nuevo.canchas.join(", ")}. ¿Te sirve?`;

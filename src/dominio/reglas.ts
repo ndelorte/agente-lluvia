@@ -50,12 +50,19 @@ export function tramosMojados(lluvias: Lluvia[], fecha: string): Tramo[] {
 }
 
 /**
- * Quién ocupa el turno, para no citarlo en dos canchas a la vez. En las clases es el profesor:
- * "Profe Pehuén con Gael Aromo" y "Profe Pehuén, grupo de adultos" son la misma persona.
+ * Quiénes juegan, para no citar a nadie en dos canchas a la vez. En las clases cuentan el profesor
+ * y el alumno; en los torneos, cada jugador. Una serie de liga cuenta entera.
  */
-export function ocupante(turno: Pick<Turno, "tipo" | "titular">): string {
-  if (turno.tipo === "clase_particular" || turno.tipo === "clase_grupal") {
-    return turno.titular.split(/ con |,/)[0] ?? turno.titular;
-  }
-  return turno.titular;
+export function personas({ tipo, titular }: Pick<Turno, "tipo" | "titular">): string[] {
+  if (tipo === "clase_particular") return titular.split(" con ");
+  if (tipo === "clase_grupal") return titular.split(",").slice(0, 1);
+  if (tipo === "torneo") return titular.replace(/^.*: /, "").split(" vs ");
+  return [titular];
+}
+
+export function compartenPersona(
+  a: Pick<Turno, "tipo" | "titular">,
+  b: Pick<Turno, "tipo" | "titular">,
+): boolean {
+  return personas(a).some((p) => personas(b).includes(p));
 }

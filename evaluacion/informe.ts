@@ -21,8 +21,8 @@ export interface Fila {
   sistema: Sistema;
   repeticion: number;
   final: Final;
-  /** Qué herramientas usó y, si alguna le contestó con un error, cuál. */
-  pasos: { herramienta: string; error?: string }[];
+  /** Qué herramientas usó y, si alguna le contestó con un error, cuál y con qué datos. */
+  pasos: { herramienta: string; error?: string; datos?: unknown }[];
   uso: Uso | null;
 }
 

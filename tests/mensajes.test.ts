@@ -23,7 +23,9 @@ describe("revisarMensaje", () => {
   it("acepta una serie con tres canchas", () => {
     const { nuevo } = caso;
     const serie = { ...caso, nuevo: nuevo && { ...nuevo, canchas: [1, 2, 3] } };
-    expect(revisarMensaje(serie, BIEN.replace("la cancha 2", "las canchas 1, 2 y 3"))).toEqual([]);
+    expect(revisarMensaje(serie, BIEN.replace("la cancha 2", "las canchas 1, 2 y la 3"))).toEqual(
+      [],
+    );
     expect(revisarMensaje(serie, BIEN)).toHaveLength(2);
   });
 
@@ -35,6 +37,9 @@ describe("revisarMensaje", () => {
     ["otra cancha", BIEN.replace("cancha 2", "cancha 3"), /cancha 3, que no es del plan/],
     ["sin fecha original", BIEN.replace(" del miércoles 24/3", ""), /turno suspendido/],
     ["sin motivo", BIEN.replace("por la lluvia ", ""), /lluvia/],
+    ["otra persona", BIEN.replace("Ana", "Walter"), /destinatario/],
+    ["dos canchas a elegir", BIEN.replace("cancha 2", "cancha 2 o 3"), /cancha 3, que no es/],
+    ["una fecha en palabras", `${BIEN} O el 26 de marzo.`, /24\/3/],
     ["un enlace", `${BIEN} https://ejemplo.com`, /enlaces/],
     ["un monto", `${BIEN} Son $500.`, /montos/],
     ["un teléfono", `${BIEN} Llamá al 1122334455.`, /teléfonos/],
@@ -48,9 +53,30 @@ describe("revisarMensaje", () => {
   it("sin lugar nuevo, no puede ofrecer otro día", () => {
     const sinLugar: Caso = { ...caso, estado: "sin_lugar", nuevo: null };
     const texto =
-      "Por la lluvia se suspende tu turno del miércoles 24/3. El club te va a contactar.";
+      "Ana, por la lluvia se suspende tu turno del miércoles 24/3. El club te va a contactar.";
     expect(revisarMensaje(sinLugar, texto)).toEqual([]);
     expect(revisarMensaje(sinLugar, BIEN)).not.toEqual([]);
+    expect(revisarMensaje(sinLugar, `${texto} ¿A las 18:00 en la cancha 1?`)).toHaveLength(2);
+  });
+});
+
+describe("destinatario", () => {
+  it("en la liga nombra a los dos equipos y en las clases alcanza con uno", () => {
+    const con = (tipo: Caso["tipo"], titular: string, nombre: string) =>
+      revisarMensaje({ ...caso, tipo, titular }, BIEN.replace("Ana", nombre));
+    expect(con("liga", "Damas A: Drop vs Slice", "Drop y Slice")).toEqual([]);
+    expect(con("liga", "Damas A: Drop vs Slice", "Drop")).toHaveLength(1);
+    expect(con("clase_particular", "Profe Pehuén con Ciro Ombú", "Ciro")).toEqual([]);
+    expect(con("clase_grupal", "Profe Pehuén, grupo de adultos", "grupo")).toHaveLength(1);
+  });
+
+  it("acepta «llovió» y una hora sin el cero", () => {
+    const temprano = {
+      ...caso,
+      nuevo: caso.nuevo && { ...caso.nuevo, desde: "09:00", hasta: "10:30" },
+    };
+    const texto = BIEN.replace("por la lluvia", "como llovió").replace("19:00", "9:00");
+    expect(revisarMensaje(temprano, texto)).toEqual([]);
   });
 });
 

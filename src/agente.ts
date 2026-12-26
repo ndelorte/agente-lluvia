@@ -1,5 +1,5 @@
 import { tmpdir } from "node:os";
-import { createSdkMcpServer, query, tool } from "@anthropic-ai/claude-agent-sdk";
+import { createSdkMcpServer, type Options, query, tool } from "@anthropic-ai/claude-agent-sdk";
 import * as z from "zod";
 import { type Club, ErrorClub, type ServidorClub } from "./club.ts";
 import { type Caso, calcularPlan, ErrorPedido, esquemaPedido, type Plan } from "./dominio/plan.ts";
@@ -89,6 +89,8 @@ export function crearHerramientas(club: Club, hoy: string) {
     if (final) return mal("La corrida ya terminó.");
     const pedido = esquemaPedido.safeParse(entrada);
     if (!pedido.success) return mal(z.prettifyError(pedido.error));
+    // Si este cálculo falla, que no quede vivo el anterior.
+    plan = null;
     try {
       const nuevo = await calcularPlan(club, pedido.data, hoy);
       const problemas = await validarPlan(club, nuevo);
@@ -135,8 +137,8 @@ export function crearHerramientas(club: Club, hoy: string) {
             .array(
               z.object({
                 fecha: z.string().describe("AAAA-MM-DD"),
-                desde: z.string().describe("HH:MM, en punto o y media"),
-                hasta: z.string().describe("HH:MM, en punto o y media"),
+                desde: z.string().describe("HH:MM"),
+                hasta: z.string().describe("HH:MM"),
               }),
             )
             .describe("Cada tramo de lluvia, sin sumar el secado"),
@@ -185,6 +187,34 @@ export function entornoSinClaves(entorno: NodeJS.ProcessEnv): Record<string, str
   };
 }
 
+/** Con qué se llama al SDK. El modelo no tiene archivos, terminal, internet ni configuración. */
+export function opciones(hoy: string, servidorClub: ServidorClub) {
+  return {
+    model: MODELO,
+    effort: ESFUERZO,
+    systemPrompt: instrucciones(hoy),
+    maxTurns: TURNOS_MAXIMOS,
+    tools: [],
+    mcpServers: { club: { ...servidorClub, alwaysLoad: true } },
+    strictMcpConfig: true,
+    allowedTools: HERRAMIENTAS,
+    disallowedTools: DEL_CLUB_SIN_USAR,
+    permissionMode: "dontAsk",
+    settingSources: [],
+    persistSession: false,
+    cwd: tmpdir(),
+    env: entornoSinClaves(process.env),
+  } satisfies Options;
+}
+
+/** Corta si el modelo vería algo más que las cuatro herramientas, por ejemplo si el club suma una. */
+export function controlarHerramientas(visibles: string[]) {
+  const demas = visibles.filter((t) => !HERRAMIENTAS.includes(t));
+  if (demas.length > 0) {
+    throw new Error(`El modelo vería herramientas no previstas: ${demas.join(", ")}.`);
+  }
+}
+
 export async function correrAgente(
   aviso: string,
   hoy: string,
@@ -197,36 +227,14 @@ export async function correrAgente(
   let uso: Uso | null = null;
   let error: string | null = null;
 
+  const base = opciones(hoy, servidorClub);
   try {
     for await (const m of query({
       prompt: aviso,
-      options: {
-        model: MODELO,
-        effort: ESFUERZO,
-        systemPrompt: instrucciones(hoy),
-        maxTurns: TURNOS_MAXIMOS,
-        // El modelo solo ve la lista de arriba: sin archivos, terminal, internet ni configuración.
-        tools: [],
-        mcpServers: {
-          club: { ...servidorClub, alwaysLoad: true },
-          agente: herramientas.servidor,
-        },
-        strictMcpConfig: true,
-        allowedTools: HERRAMIENTAS,
-        disallowedTools: DEL_CLUB_SIN_USAR,
-        permissionMode: "dontAsk",
-        settingSources: [],
-        persistSession: false,
-        cwd: tmpdir(),
-        env: entornoSinClaves(process.env),
-      },
+      options: { ...base, mcpServers: { ...base.mcpServers, agente: herramientas.servidor } },
     })) {
       if (m.type === "system" && m.subtype === "init") {
-        // Si el servidor del club suma una herramienta nueva, se corta antes de que el modelo la use.
-        const demas = m.tools.filter((t) => !HERRAMIENTAS.includes(t));
-        if (demas.length > 0) {
-          throw new Error(`El modelo vería herramientas no previstas: ${demas.join(", ")}.`);
-        }
+        controlarHerramientas(m.tools);
       } else if (m.type === "assistant") {
         for (const b of m.message.content) {
           if (b.type !== "tool_use") continue;

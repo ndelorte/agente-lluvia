@@ -1,6 +1,6 @@
 import type { Club } from "../club.ts";
 import { type Caso, casosAfectados, type Lugar, type Plan, tramo } from "./plan.ts";
-import { esFinDeSemana, franja, ocupante, plazoEnDias, tramosMojados } from "./reglas.ts";
+import { compartenPersona, esFinDeSemana, franja, plazoEnDias, tramosMojados } from "./reglas.ts";
 import { seSolapan, sumarDias } from "./tiempo.ts";
 
 /**
@@ -48,7 +48,7 @@ export async function validarPlan(club: Club, plan: Plan): Promise<string[]> {
       if (otro.nuevo.canchas.some((c) => nuevo.canchas.includes(c))) {
         problemas.push(`${caso.id} y ${otro.caso.id} van al mismo lugar.`);
       }
-      if (ocupante(otro.caso) === ocupante(caso)) {
+      if (compartenPersona(otro.caso, caso)) {
         problemas.push(`${caso.id} y ${otro.caso.id} citan a la misma persona a la misma hora.`);
       }
     }
@@ -95,7 +95,7 @@ async function problemasDelLugar(
     }
   }
   const otros = (await club.turnosDelDia(nuevo.fecha)).filter((t) => !afectados.has(t.id));
-  if (otros.some((t) => ocupante(t) === ocupante(caso) && seSolapan(tramo(t), ahora))) {
+  if (otros.some((t) => compartenPersona(t, caso) && seSolapan(tramo(t), ahora))) {
     problemas.push("esa persona ya tiene otro turno a esa hora.");
   }
   return problemas;

@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { crearHerramientas, entornoSinClaves, HERRAMIENTAS } from "../src/agente.ts";
+import {
+  controlarHerramientas,
+  crearHerramientas,
+  entornoSinClaves,
+  HERRAMIENTAS,
+  opciones,
+} from "../src/agente.ts";
+import { MCP_CLUB } from "../src/club.ts";
+import { calcularPlan } from "../src/dominio/plan.ts";
 import { ESCENARIOS } from "../evaluacion/escenarios.ts";
 import { avisoPara, clubCon, clubDe, HOY, pedido } from "./ayudas.ts";
 
@@ -24,12 +32,28 @@ describe("lo que puede hacer el modelo", () => {
       vistos.add(url.href);
       const codigo = readFileSync(url, "utf8");
       expect(codigo, url.pathname).not.toMatch(/node:fs|node:child_process|\bfetch\(/);
-      for (const [, ruta = ""] of codigo.matchAll(/from "(\.[^"]+)"/g))
+      for (const [, ruta = ""] of codigo.matchAll(/(?:from|import)\s*\(?\s*"(\.[^"]+)"/g))
         recorrer(new URL(ruta, url));
     };
     recorrer(new URL("../src/agente.ts", import.meta.url));
     expect([...vistos].some((v) => v.endsWith("/validar.ts"))).toBe(true);
     expect([...vistos].some((v) => v.endsWith("/aprobacion.ts"))).toBe(false);
+  });
+
+  it("corre sin herramientas integradas, configuración personal ni permisos de más", () => {
+    expect(opciones(HOY, MCP_CLUB)).toMatchObject({
+      tools: [],
+      allowedTools: HERRAMIENTAS,
+      permissionMode: "dontAsk",
+      settingSources: [],
+      strictMcpConfig: true,
+    });
+    expect(Object.keys(opciones(HOY, MCP_CLUB).mcpServers)).toEqual(["club"]);
+  });
+
+  it("corta si aparece una herramienta que no está en la lista", () => {
+    expect(() => controlarHerramientas(HERRAMIENTAS)).not.toThrow();
+    expect(() => controlarHerramientas([...HERRAMIENTAS, "Bash"])).toThrow(/Bash/);
   });
 
   it("no recibe claves de API", () => {
@@ -61,7 +85,6 @@ describe("herramientas propias", () => {
       ...PEDIDO,
       lluvias: [{ fecha: "2027-03-24", desde: "10:00", hasta: "11:00" }],
     });
-    const { calcularPlan } = await import("../src/dominio/plan.ts");
     const plan = await calcularPlan(
       club,
       { ...PEDIDO, lluvias: [{ fecha: "2027-03-24", desde: "10:00", hasta: "11:00" }] },
@@ -81,6 +104,36 @@ describe("herramientas propias", () => {
     const lejos = { ...PEDIDO, lluvias: [{ fecha: "2027-04-10", desde: "09:00", hasta: "12:00" }] };
     expect(texto(await h.calcular(lejos))).toMatch(/No hay turnos cargados/);
     expect(h.final()).toBeNull();
+  });
+
+  it("no muestra un plan que no pasa la validación", async () => {
+    const club = await clubDe("ejemplo");
+    const { canchasLibres } = club;
+    let consultas = 0;
+    // El cálculo mira dos días; el lugar se ocupa justo antes de validar.
+    club.canchasLibres = (...datos) =>
+      ++consultas <= 2 ? canchasLibres(...datos) : Promise.resolve([]);
+    const h = crearHerramientas(club, HOY);
+    const unTurno = {
+      ...PEDIDO,
+      lluvias: [{ fecha: "2027-03-24", desde: "10:00", hasta: "11:00" }],
+    };
+    expect((await h.calcular(unTurno)).isError).toBe(true);
+    expect(h.final()).toMatchObject({ tipo: "falla" });
+    expect(h.presentar([]).isError).toBe(true);
+  });
+
+  it("si un segundo cálculo falla, no se puede presentar el primero", async () => {
+    const h = crearHerramientas(await clubDe("ejemplo"), HOY);
+    await h.calcular({
+      ...PEDIDO,
+      lluvias: [{ fecha: "2027-03-27", desde: "20:00", hasta: "21:00" }],
+    });
+    await h.calcular({
+      ...PEDIDO,
+      lluvias: [{ fecha: "2027-04-10", desde: "20:00", hasta: "21:00" }],
+    });
+    expect(texto(h.presentar([]))).toMatch(/Primero hay que llamar/);
   });
 
   it("no deja pasar un correo en una pregunta", async () => {

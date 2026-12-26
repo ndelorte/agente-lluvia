@@ -1,11 +1,15 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type Persona, personaEnTerminal, revisarYGuardar } from "../src/aprobacion.ts";
+import * as aprobacion from "../src/aprobacion.ts";
+import { type Persona, revisarYGuardar } from "../src/aprobacion.ts";
 import type { Club } from "../src/club.ts";
 import type { Propuesta } from "../src/propuesta.ts";
-import { clubConTurnos, pedido, propuestaPara } from "./ayudas.ts";
+import { guardarCorrida } from "../src/registro.ts";
+import { clubConTurnos, clubDe, HOY, pedido, propuestaPara } from "./ayudas.ts";
 
 const TURNOS = ["24/3 c1 18:00-19:00 fijo Ana Ceibo", "24/3 c2 18:00-19:00 del_dia Teo Sauce"];
 let base: string;
@@ -33,6 +37,16 @@ function persona(...respuestas: string[]) {
   return { ...p, visto };
 }
 const revisar = (p: Persona) => revisarYGuardar(propuesta, club, p, salidas);
+const correrPrograma = (entrada: string, ...args: string[]) =>
+  spawnSync(
+    process.execPath,
+    [fileURLToPath(new URL("../src/index.ts", import.meta.url)), ...args],
+    {
+      cwd: base,
+      input: entrada,
+      encoding: "utf8",
+    },
+  );
 const leer = (archivo: string) => readFileSync(join(salidas, "prueba", archivo), "utf8");
 
 describe("sin aprobación no se guarda nada", () => {
@@ -46,11 +60,34 @@ describe("sin aprobación no se guarda nada", () => {
     expect(existsSync(salidas)).toBe(false);
   });
 
-  it("un texto entubado no cuenta como persona", () => {
-    const antes = process.stdin.isTTY;
-    process.stdin.isTTY = false;
-    expect(personaEnTerminal()).toBeNull();
-    process.stdin.isTTY = antes;
+  it("sin terminal, el programa muestra la propuesta y la deja pendiente", () => {
+    const { plan, mensajes } = propuesta;
+    guardarCorrida(join(base, "corridas"), "prueba", "llueve", HOY, {
+      final: { tipo: "propuesta", plan, mensajes },
+      pasos: [],
+      uso: null,
+    });
+    // El programa usa el club de ejemplo, donde esos turnos no existen: ni siquiera la muestra.
+    const ajena = correrPrograma("aprobar\n", "--revisar", "prueba");
+    expect(ajena.stdout).toMatch(/No se guardó nada\. Falta el turno/);
+    expect(ajena.stdout).not.toMatch(/Ana Ceibo \(turno fijo/);
+    expect(existsSync(salidas)).toBe(false);
+  });
+
+  it("sin terminal, un «aprobar» entubado no aprueba", async () => {
+    const real = await propuestaPara(await clubDe("ejemplo"), pedido("10:00", "11:00"));
+    guardarCorrida(join(base, "corridas"), "prueba", "llueve", HOY, {
+      final: { tipo: "propuesta", plan: real.plan, mensajes: real.mensajes },
+      pasos: [],
+      uso: null,
+    });
+    const { stdout } = correrPrograma("aprobar\n", "--revisar", "prueba");
+    expect(stdout).toMatch(/Ramiro Tero[\s\S]*No se guardó nada\. Queda pendiente/);
+    expect(existsSync(salidas)).toBe(false);
+  });
+
+  it("la función que guarda no se exporta", () => {
+    expect(Object.keys(aprobacion).sort()).toEqual(["personaEnTerminal", "revisarYGuardar"]);
   });
 });
 

@@ -1,13 +1,24 @@
 import type { Caso } from "./plan.ts";
+import { personas } from "./reglas.ts";
 import { DIAS, diaMes, diaSemana } from "./tiempo.ts";
 
 const LARGO_MAXIMO = 500;
 
 const encontrar = (texto: string, patron: RegExp) => [...texto.matchAll(patron)].map((m) => m[0]);
 
+/** A quién hay que nombrar: "Profe Pehuén con Ciro Ombú" → Pehuén o Ciro. Todos, si son rivales. */
+function nombra(caso: Caso, texto: string): boolean {
+  const nombres =
+    caso.tipo === "liga"
+      ? caso.titular.replace(/^.*: /, "").split(" vs ")
+      : personas(caso).map((p) => p.replace(/^Profe /, "").split(" ")[0] ?? p);
+  const esta = (n: string) => texto.toLowerCase().includes(n.toLowerCase());
+  return caso.tipo.startsWith("clase") ? nombres.some(esta) : nombres.every(esta);
+}
+
 /** Números de cancha que nombra el texto: "cancha 2", "canchas 1, 2 y 3". */
 function canchasNombradas(texto: string): number[] {
-  return encontrar(texto, /\bcanchas?\s+\d+(?:(?:\s*,\s*|\s+y\s+)(?:la\s+)?\d+(?!\d*[:/]))*/gi)
+  return encontrar(texto, /\bcanchas?\s+\d+(?:(?:\s*,\s*|\s+[yo]\s+)(?:la\s+)?\d+(?!\d*[:/]))*/gi)
     .flatMap((t) => encontrar(t, /\d+/g))
     .map(Number);
 }
@@ -25,20 +36,29 @@ export function revisarMensaje(caso: Caso, texto: string): string[] {
   if (/https?:|www\.|wa\.me|[@$]|\d{5,}/i.test(texto)) {
     problemas.push("no puede tener enlaces, correos, teléfonos ni montos.");
   }
-  if (!/lluvia|llueve|llover/i.test(texto)) problemas.push("no dice que es por la lluvia.");
+  if (!nombra(caso, texto)) problemas.push("no nombra al destinatario.");
+  if (!/lluvia|llueve|llov/i.test(texto)) problemas.push("no dice que es por la lluvia.");
   if (/\b(?:confirmad|reservad)[oa]s?\b/i.test(texto)) {
-    problemas.push("no puede dar nada por confirmado ni reservado: es una propuesta.");
+    problemas.push('no puede usar "confirmado" ni "reservado": es una propuesta.');
   }
 
   if (
-    /\blas?\s+\d{1,2}(?![\d:])(?!\s+canchas)/i.test(texto) ||
+    /\b(?:las|a\s+la)\s+\d{1,2}(?![\d:])(?!\s+canchas)/i.test(texto) ||
     /(?<![\d:])\d{1,2}\s?(?:hs?|horas)\b/i.test(texto)
   ) {
     problemas.push("las horas se escriben HH:MM, por ejemplo 19:00.");
   }
-  const horas = new Set(lugares.flatMap((l) => [l.desde, l.hasta]));
-  for (const h of encontrar(texto, /\b\d{1,2}:\d{2}\b/g)) {
-    if (!horas.has(h.padStart(5, "0"))) problemas.push(`nombra las ${h}, que no es del plan.`);
+  if (
+    /\d\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep|oct|nov|dic)/i.test(texto)
+  ) {
+    problemas.push("las fechas se escriben con números, por ejemplo 24/3.");
+  }
+  // Sin lugar nuevo, nombrar una hora o una cancha se puede leer como un ofrecimiento.
+  const permitidos = caso.nuevo ? lugares : [];
+  const horas = encontrar(texto, /\b\d{1,2}:\d{2}\b/g).map((h) => h.padStart(5, "0"));
+  const delPlan = new Set(permitidos.flatMap((l) => [l.desde, l.hasta]));
+  for (const h of horas) {
+    if (!delPlan.has(h)) problemas.push(`nombra las ${h}, que no es del plan.`);
   }
   const fechas = new Set(lugares.map((l) => diaMes(l.fecha)));
   for (const f of encontrar(texto, /\b\d{1,2}\/\d{1,2}\b/g)) {
@@ -51,7 +71,7 @@ export function revisarMensaje(caso: Caso, texto: string): string[] {
     }
   }
   const canchas = canchasNombradas(texto);
-  const validas = new Set(lugares.flatMap((l) => l.canchas));
+  const validas = new Set(permitidos.flatMap((l) => l.canchas));
   for (const c of canchas) {
     if (!validas.has(c)) problemas.push(`nombra la cancha ${c}, que no es del plan.`);
   }
@@ -63,7 +83,7 @@ export function revisarMensaje(caso: Caso, texto: string): string[] {
     if (!texto.includes(diaMes(caso.nuevo.fecha))) {
       problemas.push(`falta la fecha nueva (${diaMes(caso.nuevo.fecha)}).`);
     }
-    if (!texto.includes(caso.nuevo.desde)) {
+    if (!horas.includes(caso.nuevo.desde)) {
       problemas.push(`falta la hora nueva (${caso.nuevo.desde}).`);
     }
     for (const c of caso.nuevo.canchas.filter((c) => !canchas.includes(c))) {

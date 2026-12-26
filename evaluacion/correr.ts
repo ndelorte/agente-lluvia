@@ -68,9 +68,9 @@ const trabajar = async () => {
       sistema: p.sistema,
       repeticion: p.repeticion,
       final,
-      pasos: pasos.map(({ herramienta, error, respuesta }) => ({
+      pasos: pasos.map(({ herramienta, datos, error, respuesta }) => ({
         herramienta,
-        ...(error && { error: respuesta }),
+        ...(error && { error: respuesta, datos }),
       })),
       uso,
     };

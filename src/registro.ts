@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Corrida } from "./agente.ts";
 import { describir, esquemaPropuesta, type Propuesta } from "./propuesta.ts";
@@ -62,8 +62,16 @@ export function guardarCorrida(
   return propuesta;
 }
 
+/** Deja asentado en el registro qué decidió la persona. */
+export function anotarDecision(carpetaCorridas: string, id: string, decision: string) {
+  appendFileSync(join(carpetaCorridas, id, "registro.md"), `\n## Decisión\n\n${decision}\n`);
+}
+
 export function leerPropuesta(carpetaCorridas: string, id: string): Propuesta {
   const { shape } = esquemaPropuesta;
-  const archivo = join(carpetaCorridas, shape.id.parse(id), "propuesta.json");
+  const archivo = join(carpetaCorridas, id, "propuesta.json");
+  if (!shape.id.safeParse(id).success || !existsSync(archivo)) {
+    throw new Error(`No hay una propuesta guardada con el id "${id}".`);
+  }
   return esquemaPropuesta.parse(JSON.parse(readFileSync(archivo, "utf8")));
 }

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { calcularPlan, type Pedido } from "../src/dominio/plan.ts";
-import { franja } from "../src/dominio/reglas.ts";
+import {
+  franja,
+  personas,
+  plazoEnDias,
+  REGLAS,
+  type TipoReubicable,
+} from "../src/dominio/reglas.ts";
 import { fechaLarga, sumarDias } from "../src/dominio/tiempo.ts";
 import { clubConTurnos, clubDe, HOY, pedido } from "./ayudas.ts";
 
@@ -142,6 +148,72 @@ describe("prioridad", () => {
       pedido("18:00", "22:00", { yaResueltos: ["P2"] }),
     );
     expect(casos.map((c) => c.estado)).toEqual(["reubicado", "ya_resuelto"]);
+  });
+});
+
+describe("reglas del club", () => {
+  it("la liga tiene 14 días de plazo y el resto, 7", () => {
+    expect(plazoEnDias("liga")).toBe(14);
+    expect(plazoEnDias("torneo")).toBe(7);
+    expect(plazoEnDias("fijo")).toBe(7);
+  });
+
+  it("eligen primero la liga y los torneos, después fijos, clases y sueltos", () => {
+    const { liga, torneo, fijo, clase_particular, clase_grupal, del_dia } = REGLAS.prioridad;
+    expect(torneo).toBe(liga);
+    expect(liga).toBeLessThan(fijo);
+    expect(fijo).toBeLessThan(clase_particular);
+    expect(clase_grupal).toBe(clase_particular);
+    expect(clase_particular).toBeLessThan(del_dia);
+  });
+
+  it("reconoce a cada persona de un turno", () => {
+    const de = (tipo: TipoReubicable, titular: string) => personas({ tipo, titular });
+    expect(de("clase_particular", "Profe Uno con Ana Ceibo")).toEqual(["Profe Uno", "Ana Ceibo"]);
+    expect(de("clase_grupal", "Profe Uno, grupo de adultos")).toEqual(["Profe Uno"]);
+    expect(de("torneo", "Primera, final: Ana Ceibo vs Teo Sauce")).toEqual([
+      "Ana Ceibo",
+      "Teo Sauce",
+    ]);
+    expect(de("liga", "Damas A: Drop vs Slice")).toEqual(["Damas A: Drop vs Slice"]);
+  });
+});
+
+describe("casos raros", () => {
+  it("un torneo de cinco horas queda sin lugar, pero no deja sin lugar al resto", async () => {
+    const turnos = ["24/3 c1 17:00-22:00 torneo Interno", "24/3 c2 18:00-19:00 fijo Ana Ceibo"];
+    const plan = await calcularPlan(await clubConTurnos(...turnos), pedido("18:00", "22:00"), HOY);
+    expect(plan.casos.map((c) => c.estado)).toEqual(["sin_lugar", "reubicado"]);
+    expect(plan.diasSinDatos).toEqual([]);
+  });
+
+  it("no cita a un alumno a la hora de su propio turno", async () => {
+    const [caso] = await calcular(
+      [
+        "24/3 c1 18:00-19:00 fijo Ana Ceibo",
+        "25/3 c2 18:00-19:00 clase_particular Profe Uno con Ana Ceibo",
+      ],
+      pedido("18:00", "22:00"),
+    );
+    expect(caso?.nuevo).toBe("jueves 25/3 19:00 c1");
+  });
+
+  it("acepta una lluvia que no empieza en punto ni y media", async () => {
+    const casos = await calcular(["24/3 c1 20:30-21:30 fijo Ana Ceibo"], pedido("18:15", "18:45"));
+    expect(casos).toHaveLength(1);
+  });
+
+  it("si las canchas de una serie duran distinto, vale la más larga", async () => {
+    const plan = await calcularPlan(
+      await clubConTurnos(
+        "27/3 c1 14:00-15:30 liga Damas A: Drop vs Slice",
+        "27/3 c2 14:00-16:00 liga Damas A: Drop vs Slice",
+        "27/3 c3 14:00-15:30 liga Damas A: Drop vs Slice",
+      ),
+      { ...pedido("", ""), lluvias: [{ fecha: "2027-03-27", desde: "14:00", hasta: "18:00" }] },
+      HOY,
+    );
+    expect(plan.casos.map((c) => c.nuevo?.hasta)).toEqual(["16:00"]);
   });
 });
 
