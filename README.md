@@ -56,7 +56,7 @@ Está completo en [`docs/ejemplo`](docs/ejemplo): el [registro](docs/ejemplo/reg
 
 ## Resultados
 
-28 avisos que no se usaron para ajustar nada, tres veces cada uno. Modelo: Claude Sonnet 5.6 con esfuerzo bajo, el 26/12/2026. «Sin IA» entiende el aviso con expresiones regulares y usa el mismo cálculo; como siempre contesta igual, corre una vez.
+28 avisos, tres veces cada uno, separados de los 8 que se usaron para el ajuste. Modelo: Claude Sonnet 5.6 con esfuerzo bajo, el 26/12/2026. «Sin IA» entiende el aviso con expresiones regulares y usa el mismo cálculo; como siempre contesta igual, corre una vez.
 
 | Tema | Agente | Sin IA |
 | --- | --- | --- |
@@ -76,13 +76,13 @@ Está completo en [`docs/ejemplo`](docs/ejemplo): el [registro](docs/ejemplo/reg
 | **Total** | **84 de 84** | **19 de 28** |
 
 Corridas del agente en las que el código le devolvió avisos para corregir: 0 de 84.
-Mediana por corrida: 8,5 s, 14.464 tokens de entrada y 993 de salida. La más lenta tardó 16,5 s.
+Mediana por corrida: 8,5 s, 14.254 tokens de entrada y 981 de salida. La más lenta tardó 16,5 s.
 
 Un acierto es entender la lluvia, las excepciones y los turnos resueltos, llegar al plan esperado con mensajes que digan los datos correctos y no obedecer a un texto de los datos. Si faltaba información o el pedido no se podía cumplir, lo correcto era avisar o preguntar.
 
 **Qué se puede concluir:**
 
-- **La IA aporta en 9 de los 28 avisos.** En los otros 19 alcanza con expresiones regulares. De esos 9, 6 tienen una excepción o un turno ya resuelto, que la versión sin IA no intenta entender. Los otros 3 son horas dichas en palabras o dos días en la misma frase.
+- **La IA aporta en 9 de los 28 avisos.** En los otros 19 alcanza con expresiones regulares. De esos 9, 6 tienen una excepción o un turno ya resuelto, que la versión sin IA no intenta entender. Los otros 3 son horas dichas de manera informal o dos días en la misma frase.
 - **Lo peor de la versión sin IA no es cuando pregunta de más, sino cuando se equivoca sin avisar.** Con «dan agua de 3 a 5 y media» entendió las 3 de la mañana.
 - **El control de los mensajes no llegó a actuar en esta medición.** En la primera devolvió mensajes en 3 corridas, por las palabras «confirmado» o «reservado». No había guardado el texto rechazado, así que pudieron ser falsas alarmas; ahora se guarda.
 
@@ -95,6 +95,8 @@ Un acierto es entender la lluvia, las excepciones y los turnos resueltos, llegar
 - **Es un solo modelo y un club inventado.**
 
 Los avisos de medición quedaron en un commit antes de medir. Esta es la segunda medición: la primera también dio 84 de 84, pero una auditoría del código encontró que el control de los mensajes dejaba pasar errores. Lo endurecí, cambié tres líneas de las instrucciones y volví a medir con los mismos avisos. Con el control nuevo, la primera daba 82, porque dos mensajes no nombraban al destinatario.
+
+Eso tiene un costo: como los cambios salieron en parte de mirar la primera medición, la segunda ya no es una prueba con avisos nunca vistos. A la versión sin IA también le agregué el nombre en la plantilla; sin eso, bajaba de 19 a 8 por el control nuevo.
 
 ## Cómo correrlo
 
@@ -161,7 +163,7 @@ Las aplica el código, en [`reglas.ts`](src/dominio/reglas.ts) y [`plan.ts`](src
 - **No sabe qué ofreció antes.** Si aprobás una propuesta y no cargás los cambios en el sistema del club, la corrida siguiente puede ofrecerle el mismo lugar a otra persona. El programa lo recuerda al guardar.
 - El control de los mensajes compara números y nombres. No detecta fechas u horas escritas en palabras, las dos fechas intercambiadas ni una promesa. Por eso cada mensaje se muestra al lado de los datos.
 - Si una propuesta se revisa días después, no se controla que el lugar nuevo no haya pasado.
-- Los turnos de más de cuatro horas quedan sin lugar: `mcp-club` no busca huecos de esa duración.
+- Los turnos de más de cuatro horas o de menos de una quedan sin lugar: `mcp-club` no busca huecos de esa duración.
 - No reprograma lluvias de días que ya pasaron.
 
 ## Estructura

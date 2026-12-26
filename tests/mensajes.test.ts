@@ -38,6 +38,13 @@ describe("revisarMensaje", () => {
     ["sin fecha original", BIEN.replace(" del miércoles 24/3", ""), /turno suspendido/],
     ["sin motivo", BIEN.replace("por la lluvia ", ""), /lluvia/],
     ["otra persona", BIEN.replace("Ana", "Walter"), /destinatario/],
+    [
+      "un nombre que es parte de otra palabra",
+      `${BIEN.replace("Ana", "Walter")} Contestá esta semana.`,
+      /destinatario/,
+    ],
+    ["sin la hora nueva", BIEN.replace(" a las 19:00", ""), /falta la hora nueva/],
+    ["sin la fecha nueva", BIEN.replace(" 25/3", ""), /falta la fecha nueva/],
     ["dos canchas a elegir", BIEN.replace("cancha 2", "cancha 2 o 3"), /cancha 3, que no es/],
     ["una fecha en palabras", `${BIEN} O el 26 de marzo.`, /24\/3/],
     ["un enlace", `${BIEN} https://ejemplo.com`, /enlaces/],

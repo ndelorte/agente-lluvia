@@ -14,7 +14,13 @@ export function destinatarios(caso: Caso): string[] {
 
 /** Tiene que nombrar a todos, salvo en una clase: alcanza con el profesor o el alumno. */
 function nombra(caso: Caso, texto: string): boolean {
-  const esta = (n: string) => texto.toLowerCase().includes(n.toLowerCase());
+  // Palabras enteras: "Ana" no está en "semana".
+  const palabras = (t: string) =>
+    ` ${t
+      .toLowerCase()
+      .split(/[^\p{L}\d]+/u)
+      .join(" ")} `;
+  const esta = (n: string) => palabras(texto).includes(palabras(n));
   const nombres = destinatarios(caso);
   return caso.tipo.startsWith("clase") ? nombres.some(esta) : nombres.every(esta);
 }

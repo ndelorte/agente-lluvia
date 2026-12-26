@@ -57,8 +57,12 @@ export async function corregirFila(fila: Fila): Promise<string[]> {
   return corregir(caso, fila.final, await correcto);
 }
 
-const mediana = (numeros: number[]) =>
-  numeros.sort((a, b) => a - b)[Math.floor(numeros.length / 2)] ?? 0;
+function mediana(numeros: number[]): number {
+  const orden = numeros.toSorted((a, b) => a - b);
+  const medio = orden.length / 2;
+  const centrales = orden.slice(Math.ceil(medio) - 1, Math.floor(medio) + 1);
+  return centrales.reduce((a, b) => a + b, 0) / centrales.length;
+}
 
 export async function informe(grupo: Grupo) {
   const filas = await Promise.all(
@@ -86,7 +90,7 @@ export async function informe(grupo: Grupo) {
   ).length;
   const segundos = usos.map((u) => u.segundos);
   const tokens = (campo: "tokensEntrada" | "tokensSalida") =>
-    mediana(usos.map((u) => u[campo])).toLocaleString("es-AR");
+    Math.round(mediana(usos.map((u) => u[campo]))).toLocaleString("es-AR");
   const fallas = filas.filter((f) => f.errores.length > 0);
   const resumen = [
     ...tabla,

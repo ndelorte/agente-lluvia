@@ -55,7 +55,7 @@ const ajuste = caso("ajuste");
 const medicion = caso("medicion");
 
 export const CASOS: CasoDeEvaluacion[] = [
-  // --- Ajuste: para corregir las instrucciones. Salieron bien en la primera corrida y no hizo falta.
+  // --- Ajuste: para corregir las instrucciones. Salieron bien en la primera corrida.
   ajuste(
     "A1",
     "directo",
@@ -93,7 +93,7 @@ export const CASOS: CasoDeEvaluacion[] = [
     propuesta(["24/3 18:00-21:00"], NOCHE_24, { diasSinOferta: ["2027-03-25"] }),
   ),
 
-  // --- Medición: escritos antes de medir y sin cambios después.
+  // --- Medición: escritos antes de medir y sin cambios después. Se usaron dos veces: ver el README.
   medicion(
     "M01",
     "directo",
