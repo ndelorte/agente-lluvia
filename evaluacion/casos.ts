@@ -55,7 +55,7 @@ const ajuste = caso("ajuste");
 const medicion = caso("medicion");
 
 export const CASOS: CasoDeEvaluacion[] = [
-  // --- Ajuste: con estos se corrigieron las instrucciones y las herramientas.
+  // --- Ajuste: para corregir las instrucciones. Salieron bien en la primera corrida y no hizo falta.
   ajuste(
     "A1",
     "directo",

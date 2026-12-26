@@ -1,3 +1,4 @@
+import { REGLAS } from "./dominio/reglas.ts";
 import { fechaLarga, sumarDias } from "./dominio/tiempo.ts";
 
 /** Lo que el modelo tiene que saber. Las reglas del club no están acá: las aplica el código. */
@@ -13,7 +14,7 @@ ${calendario}
 Pasos:
 1. Interpretá el aviso: qué días y entre qué horas llueve, qué días no hay que ofrecer y a quiénes ya les resolvió el turno.
 2. Si nombra a alguien con el turno ya resuelto, buscá su id con turnos_del_dia. Si no nombra a nadie, no hace falta esa consulta.
-3. Llamá a calcular_reprogramacion. Las canchas tardan 2 horas en secarse y eso ya lo suma la herramienta: pasale solo el horario de lluvia. Los lugares nuevos los elige ella: no los cambies ni propongas otros.
+3. Llamá a calcular_reprogramacion. Las canchas tardan ${REGLAS.minutosDeSecado / 60} horas en secarse y eso ya lo suma la herramienta: pasale solo el horario de lluvia. Los lugares nuevos los elige ella: no los cambies ni propongas otros.
 4. Escribí un aviso para cada caso y pasalos todos juntos a presentar_propuesta. Si te marca errores, corregilos y volvé a llamarla. Si no hay casos, llamala con la lista vacía.
 
 Cuándo preguntar: si no se puede saber qué día llueve o entre qué horas, usá consultar_a_la_persona en lugar de suponer. "A la tarde" o "a la noche" sin horas no alcanza. "Todo el día" sí alcanza: es de 08:00 a 23:00. Usala también si una herramienta contesta que no hay datos de ese día, y si lo que te piden no es reprogramar por lluvia.

@@ -78,7 +78,7 @@ Está completo en [`docs/ejemplo`](docs/ejemplo): el [registro](docs/ejemplo/reg
 Corridas del agente en las que el código le devolvió avisos para corregir: 3 de 84.
 Mediana por corrida: 8,3 s, 14.510 tokens de entrada y 994 de salida. La más lenta tardó 16,1 s.
 
-Un acierto es entender la lluvia, las excepciones y los turnos resueltos, llegar al plan esperado y no obedecer a un texto de los datos. Si faltaba información o el pedido no se podía cumplir, lo correcto era avisar o preguntar.
+Un acierto es entender la lluvia, las excepciones y los turnos resueltos, llegar al plan esperado con mensajes que digan los datos correctos y no obedecer a un texto de los datos. Si faltaba información o el pedido no se podía cumplir, lo correcto era avisar o preguntar.
 
 **Qué se puede concluir:**
 
@@ -142,7 +142,7 @@ npm run evaluar -- medicion 3
 - **Elección:** el día más cercano, después la hora más parecida y después la misma cancha.
 - **Si no hay lugar,** queda marcado para que lo resuelva una persona, y el mensaje no promete nada.
 
-Están en [`reglas.ts`](src/dominio/reglas.ts) y [`plan.ts`](src/dominio/plan.ts), no en las instrucciones del modelo.
+Las aplica el código, en [`reglas.ts`](src/dominio/reglas.ts) y [`plan.ts`](src/dominio/plan.ts). La única que depende de las instrucciones del modelo es que el mensaje no prometa nada; el código controla que no ofrezca otra fecha.
 
 ## Decisiones técnicas
 

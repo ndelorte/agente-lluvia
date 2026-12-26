@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { revisarMensaje } from "./dominio/mensajes.ts";
 import { type Caso, esquemaPlan, type Plan } from "./dominio/plan.ts";
+import { REGLAS } from "./dominio/reglas.ts";
 import { fechaLarga } from "./dominio/tiempo.ts";
 
 const esquemaMensaje = z.strictObject({ caso: z.string(), texto: z.string() });
@@ -55,7 +56,7 @@ export function describir({ plan, mensajes }: Propuesta): string {
   const lineas = [
     ...plan.pedido.lluvias.map(
       (l) =>
-        `Entendí: llueve el ${fechaLarga(l.fecha)} de ${l.desde} a ${l.hasta}, más 2 horas de secado.`,
+        `Entendí: llueve el ${fechaLarga(l.fecha)} de ${l.desde} a ${l.hasta}, más ${REGLAS.minutosDeSecado / 60} horas de secado.`,
     ),
     ...plan.pedido.diasSinOferta.map((f) => `No se ofrece nada el ${fechaLarga(f)}.`),
     `Afectados: ${plan.casos.length}. Con lugar nuevo: ${cuenta("reubicado")}. Sin lugar: ${cuenta("sin_lugar")}. Ya resueltos por vos: ${cuenta("ya_resuelto")}.`,
