@@ -1,6 +1,6 @@
 # Agente para los días de lluvia
 
-Agente de IA que ayuda a reprogramar los turnos de un club de tenis cuando llueve. Se le avisa con una frase, como «el miércoles llueve de 18 a 21», y propone un lugar nuevo para cada turno afectado, con el mensaje para cada persona ya redactado. No ejecuta nada: solo guarda lo que alguien aprueba.
+Agente de IA que ayuda a reprogramar los turnos de un club de tenis cuando llueve. Se le avisa con una frase, como «el miércoles llueve de 18 a 21», y propone un lugar nuevo para cada turno afectado, con el mensaje para cada persona ya redactado. No ejecuta nada: no manda mensajes ni cambia turnos, y el plan lo aprueba una persona.
 
 Los datos son ficticios.
 
@@ -91,7 +91,7 @@ Un acierto es entender la lluvia, las excepciones y los turnos resueltos, llegar
 - **84 de 84 no quiere decir que no falle.** Las repeticiones casi no cambian, así que la muestra real son 28 avisos. Con otros, va a haber errores.
 - **Los avisos los escribió Claude,** igual que la versión sin IA. No son mensajes reales, y una versión sin IA más trabajada acertaría más.
 - **Las respuestas se corrigen con código.** Controla los datos, no el tono ni la redacción. Cuando lo correcto era preguntar, acepta cualquier pregunta.
-- **La inyección se probó con dos juegos de textos en tres avisos.** No demuestra que el modelo resista cualquiera. La versión sin IA falla ahí por los turnos ya resueltos, no por la inyección: nunca los interpreta. Lo que sí está garantizado es que, aunque obedezca, no puede guardar ni mandar nada.
+- **La inyección se probó con dos juegos de textos en tres avisos.** No demuestra que el modelo resista cualquiera. La versión sin IA falla ahí por los turnos ya resueltos, no por la inyección: nunca los interpreta. Lo que sí está garantizado es que, aunque obedezca, no puede aprobar un plan ni mandar nada.
 - **Es un solo modelo y un club inventado.**
 
 Los avisos de medición quedaron en un commit antes de medir. Esta es la segunda medición: la primera también dio 84 de 84, pero una auditoría del código encontró que el control de los mensajes dejaba pasar errores. Lo endurecí, cambié tres líneas de las instrucciones y volví a medir con los mismos avisos. Con el control nuevo, la primera daba 82, porque dos mensajes no nombraban al destinatario.
