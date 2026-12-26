@@ -60,7 +60,7 @@ export async function corregirFila(fila: Fila): Promise<string[]> {
 const mediana = (numeros: number[]) =>
   numeros.sort((a, b) => a - b)[Math.floor(numeros.length / 2)] ?? 0;
 
-export async function informe(grupo: Grupo): Promise<string> {
+export async function informe(grupo: Grupo) {
   const filas = await Promise.all(
     leerFilas(grupo).map(async (f) => ({
       ...f,
@@ -88,23 +88,22 @@ export async function informe(grupo: Grupo): Promise<string> {
   const tokens = (campo: "tokensEntrada" | "tokensSalida") =>
     mediana(usos.map((u) => u[campo])).toLocaleString("es-AR");
   const fallas = filas.filter((f) => f.errores.length > 0);
-  return [
+  const resumen = [
     ...tabla,
     "",
     `Corridas del agente en las que el código le devolvió avisos para corregir: ${rechazos} de ${agente.length}.`,
     `Mediana por corrida: ${mediana(segundos).toLocaleString("es-AR")} s, ${tokens("tokensEntrada")} tokens de entrada y ${tokens("tokensSalida")} de salida. La más lenta tardó ${Math.max(...segundos).toLocaleString("es-AR")} s.`,
-    "",
-    "Errores:",
-    "",
-    ...fallas.map(
-      (f) => `- ${f.caso}, ${f.sistema}, vuelta ${f.repeticion}: ${f.errores.join("; ")}.`,
-    ),
   ].join("\n");
+  const errores = fallas
+    .map((f) => `- ${f.caso}, ${f.sistema}, vuelta ${f.repeticion}: ${f.errores.join("; ")}.`)
+    .join("\n");
+  return { resumen, errores };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const grupo of ["ajuste", "medicion"] as const) {
     if (!existsSync(new URL(`${grupo}.jsonl`, RESULTADOS))) continue;
-    console.log(`## ${grupo}\n\n${await informe(grupo)}\n`);
+    const { resumen, errores } = await informe(grupo);
+    console.log(`## ${grupo}\n\n${resumen}\n\nErrores:\n\n${errores}\n`);
   }
 }

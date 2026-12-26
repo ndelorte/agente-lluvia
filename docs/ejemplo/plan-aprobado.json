@@ -1,0 +1,274 @@
+{
+  "pedido": {
+    "lluvias": [
+      {
+        "fecha": "2027-03-24",
+        "desde": "18:00",
+        "hasta": "21:00"
+      }
+    ],
+    "diasSinOferta": [
+      "2027-03-25"
+    ],
+    "yaResueltos": [
+      "T0467"
+    ]
+  },
+  "casos": [
+    {
+      "id": "T0460",
+      "turnos": [
+        "T0460"
+      ],
+      "tipo": "del_dia",
+      "titular": "Walter Lapacho",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "17:00",
+        "hasta": "18:30",
+        "canchas": [
+          3
+        ]
+      },
+      "estado": "reubicado",
+      "nuevo": {
+        "fecha": "2027-03-26",
+        "desde": "15:30",
+        "hasta": "17:00",
+        "canchas": [
+          1
+        ]
+      },
+      "aprobado": true
+    },
+    {
+      "id": "T0462",
+      "turnos": [
+        "T0462"
+      ],
+      "tipo": "clase_grupal",
+      "titular": "Profe Pehuén, grupo de adultos",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "18:00",
+        "hasta": "19:30",
+        "canchas": [
+          1
+        ]
+      },
+      "estado": "reubicado",
+      "nuevo": {
+        "fecha": "2027-03-27",
+        "desde": "18:00",
+        "hasta": "19:30",
+        "canchas": [
+          1
+        ]
+      },
+      "aprobado": true
+    },
+    {
+      "id": "T0463",
+      "turnos": [
+        "T0463"
+      ],
+      "tipo": "del_dia",
+      "titular": "Joel Benteveo",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "18:00",
+        "hasta": "19:00",
+        "canchas": [
+          4
+        ]
+      },
+      "estado": "reubicado",
+      "nuevo": {
+        "fecha": "2027-03-27",
+        "desde": "18:00",
+        "hasta": "19:00",
+        "canchas": [
+          4
+        ]
+      },
+      "aprobado": false
+    },
+    {
+      "id": "T0464",
+      "turnos": [
+        "T0464"
+      ],
+      "tipo": "del_dia",
+      "titular": "Zenón Ombú",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "18:30",
+        "hasta": "19:30",
+        "canchas": [
+          3
+        ]
+      },
+      "estado": "reubicado",
+      "nuevo": {
+        "fecha": "2027-03-27",
+        "desde": "18:30",
+        "hasta": "19:30",
+        "canchas": [
+          3
+        ]
+      },
+      "aprobado": true
+    },
+    {
+      "id": "T0465",
+      "turnos": [
+        "T0465"
+      ],
+      "tipo": "fijo",
+      "titular": "Xiomara Timbó",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "19:00",
+        "hasta": "20:00",
+        "canchas": [
+          2
+        ]
+      },
+      "estado": "reubicado",
+      "nuevo": {
+        "fecha": "2027-03-26",
+        "desde": "19:30",
+        "hasta": "20:30",
+        "canchas": [
+          1
+        ]
+      },
+      "aprobado": false
+    },
+    {
+      "id": "T0466",
+      "turnos": [
+        "T0466"
+      ],
+      "tipo": "del_dia",
+      "titular": "Manuel Chingolo",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "19:30",
+        "hasta": "21:00",
+        "canchas": [
+          4
+        ]
+      },
+      "estado": "reubicado",
+      "nuevo": {
+        "fecha": "2027-03-27",
+        "desde": "18:30",
+        "hasta": "20:00",
+        "canchas": [
+          2
+        ]
+      },
+      "aprobado": false
+    },
+    {
+      "id": "T0467",
+      "turnos": [
+        "T0467"
+      ],
+      "tipo": "fijo",
+      "titular": "Inés Espinillo",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "20:00",
+        "hasta": "21:30",
+        "canchas": [
+          3
+        ]
+      },
+      "estado": "ya_resuelto",
+      "nuevo": null,
+      "aprobado": false
+    },
+    {
+      "id": "T0468",
+      "turnos": [
+        "T0468"
+      ],
+      "tipo": "del_dia",
+      "titular": "Teo Cardenal",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "21:00",
+        "hasta": "22:00",
+        "canchas": [
+          1
+        ]
+      },
+      "estado": "reubicado",
+      "nuevo": {
+        "fecha": "2027-03-27",
+        "desde": "19:00",
+        "hasta": "20:00",
+        "canchas": [
+          4
+        ]
+      },
+      "aprobado": false
+    },
+    {
+      "id": "T0469",
+      "turnos": [
+        "T0469"
+      ],
+      "tipo": "fijo",
+      "titular": "Ambar Chingolo",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "21:00",
+        "hasta": "22:30",
+        "canchas": [
+          4
+        ]
+      },
+      "estado": "reubicado",
+      "nuevo": {
+        "fecha": "2027-03-26",
+        "desde": "21:30",
+        "hasta": "23:00",
+        "canchas": [
+          3
+        ]
+      },
+      "aprobado": false
+    },
+    {
+      "id": "T0470",
+      "turnos": [
+        "T0470"
+      ],
+      "tipo": "del_dia",
+      "titular": "Franco Sauce",
+      "original": {
+        "fecha": "2027-03-24",
+        "desde": "21:30",
+        "hasta": "23:00",
+        "canchas": [
+          3
+        ]
+      },
+      "estado": "reubicado",
+      "nuevo": {
+        "fecha": "2027-03-28",
+        "desde": "18:30",
+        "hasta": "20:00",
+        "canchas": [
+          1
+        ]
+      },
+      "aprobado": false
+    }
+  ],
+  "diasSinDatos": [],
+  "aviso": "el miércoles llueve de 18 a 21. A Inés Espinillo ya la acomodé yo, y el jueves no ofrezcas nada que hay un evento"
+}

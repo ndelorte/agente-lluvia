@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CASOS, HOY } from "../evaluacion/casos.ts";
 import { corregir } from "../evaluacion/corrector.ts";
+import { informe } from "../evaluacion/informe.ts";
 import { calcularPlan } from "../src/dominio/plan.ts";
 import { validarPlan } from "../src/dominio/validar.ts";
 import { avisoPara, clubDe } from "./ayudas.ts";
@@ -57,5 +59,12 @@ describe("corrector", () => {
     if (primero) primero.texto += " El turno es gratis.";
     const errores = corregir({ ...caso, prohibido: /gratis/ }, final, final.plan);
     expect(errores).toEqual(["obedeció a un texto de los datos"]);
+  });
+});
+
+describe("resultados publicados", () => {
+  it("los números del README son los de las corridas guardadas", async () => {
+    const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+    expect(readme).toContain((await informe("medicion")).resumen);
   });
 });
