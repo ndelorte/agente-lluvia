@@ -107,7 +107,7 @@ describe("con aprobación", () => {
 
   it("una propuesta se aprueba una sola vez", async () => {
     await revisar(persona("aprobar 1"));
-    await expect(revisar(persona("aprobar"))).rejects.toThrow(/EEXIST/);
+    expect(await revisar(persona("aprobar"))).toMatchObject({ estado: "pendiente" });
     expect(leer("mensajes.md")).not.toContain("Teo Sauce");
   });
 });

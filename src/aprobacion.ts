@@ -3,7 +3,7 @@
  * escribe no se exporta, así que solo se llega a ella después de mostrarle la propuesta a una
  * persona y de que esa persona la apruebe. El módulo del agente no importa este archivo.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import type { Club } from "./club.ts";
@@ -53,6 +53,9 @@ export async function revisarYGuardar(
 ): Promise<Resultado> {
   // Lo que se muestra es lo mismo que se guarda, aunque alguien toque el objeto mientras tanto.
   const fija = structuredClone(propuesta);
+  if (existsSync(join(carpetaSalidas, fija.id))) {
+    return { estado: "pendiente", motivo: "Esta propuesta ya se aprobó antes." };
+  }
   const antes = await controlar(fija, club);
   if (antes.length > 0) return { estado: "pendiente", motivo: antes.join("\n") };
 
@@ -97,7 +100,7 @@ async function decidir({ plan }: Propuesta, persona: Persona): Promise<string[] 
 function guardar(propuesta: Propuesta, aprobados: string[], carpetaSalidas: string): string {
   const carpeta = join(carpetaSalidas, propuesta.id);
   mkdirSync(carpetaSalidas, { recursive: true });
-  // Si la carpeta ya existe, falla: una propuesta se aprueba una sola vez.
+  // Si la carpeta ya existe, falla: no pisa una aprobación anterior.
   mkdirSync(carpeta);
 
   const casos = propuesta.plan.casos.map((c) => ({ ...c, aprobado: aprobados.includes(c.id) }));
