@@ -6,13 +6,16 @@ const LARGO_MAXIMO = 500;
 
 const encontrar = (texto: string, patron: RegExp) => [...texto.matchAll(patron)].map((m) => m[0]);
 
-/** A quién hay que nombrar: "Profe Pehuén con Ciro Ombú" → Pehuén o Ciro. Todos, si son rivales. */
+/** A quiénes va dirigido: "Profe Pehuén con Ciro Ombú" → Pehuén, Ciro; en la liga, los equipos. */
+export function destinatarios(caso: Caso): string[] {
+  if (caso.tipo === "liga") return caso.titular.replace(/^.*: /, "").split(" vs ");
+  return personas(caso).map((p) => p.replace(/^Profe /, "").split(" ")[0] ?? p);
+}
+
+/** Tiene que nombrar a todos, salvo en una clase: alcanza con el profesor o el alumno. */
 function nombra(caso: Caso, texto: string): boolean {
-  const nombres =
-    caso.tipo === "liga"
-      ? caso.titular.replace(/^.*: /, "").split(" vs ")
-      : personas(caso).map((p) => p.replace(/^Profe /, "").split(" ")[0] ?? p);
   const esta = (n: string) => texto.toLowerCase().includes(n.toLowerCase());
+  const nombres = destinatarios(caso);
   return caso.tipo.startsWith("clase") ? nombres.some(esta) : nombres.every(esta);
 }
 

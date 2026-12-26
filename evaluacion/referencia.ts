@@ -5,6 +5,7 @@
 import type { Corrida, Final } from "../src/agente.ts";
 import { type Club, ErrorClub } from "../src/club.ts";
 import { type Caso, calcularPlan, ErrorPedido } from "../src/dominio/plan.ts";
+import { destinatarios } from "../src/dominio/mensajes.ts";
 import { DIAS, fechaLarga, diaSemana, sumarDias } from "../src/dominio/tiempo.ts";
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio"];
@@ -40,7 +41,7 @@ function buscarHoras(texto: string) {
 }
 
 function plantilla(c: Caso): string {
-  const inicio = `Hola, ${c.titular}. Por la lluvia se suspende tu turno del ${fechaLarga(c.original.fecha)}.`;
+  const inicio = `Hola, ${destinatarios(c).join(" y ")}. Por la lluvia se suspende tu turno del ${fechaLarga(c.original.fecha)}.`;
   if (!c.nuevo) return `${inicio} El club te va a contactar.`;
   const { fecha, desde, canchas } = c.nuevo;
   const donde = canchas.length === 1 ? "la cancha" : "las canchas";

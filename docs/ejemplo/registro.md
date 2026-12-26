@@ -1,4 +1,4 @@
-# Corrida 20261226-103145
+# Corrida 20261226-104724
 
 Hoy: 2027-03-22
 
@@ -425,39 +425,39 @@ Datos:
   "mensajes": [
     {
       "caso": "T0460",
-      "texto": "Hola Walter, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el viernes 26/3 a las 15:30 en la cancha 1; ¿te sirve?"
+      "texto": "Hola, Walter Lapacho. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al viernes 26/3 a las 15:30 en la cancha 1; ¿te sirve?"
     },
     {
       "caso": "T0462",
-      "texto": "Hola Profe Pehuén, por la lluvia se suspende la clase del grupo de adultos del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 18:00 en la cancha 1; ¿te sirve?"
+      "texto": "Hola, Profe Pehuén y grupo de adultos. Por la lluvia se suspende la clase del miércoles 24/3. Les proponemos pasarla al sábado 27/3 a las 18:00 en la cancha 1; ¿les sirve?"
     },
     {
       "caso": "T0463",
-      "texto": "Hola Joel, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 18:00 en la cancha 4; ¿te sirve?"
+      "texto": "Hola, Joel Benteveo. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al sábado 27/3 a las 18:00 en la cancha 4; ¿te sirve?"
     },
     {
       "caso": "T0464",
-      "texto": "Hola Zenón, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 18:30 en la cancha 3; ¿te sirve?"
+      "texto": "Hola, Zenón Ombú. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al sábado 27/3 a las 18:30 en la cancha 3; ¿te sirve?"
     },
     {
       "caso": "T0465",
-      "texto": "Hola Xiomara, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el viernes 26/3 a las 19:30 en la cancha 1; ¿te sirve?"
+      "texto": "Hola, Xiomara Timbó. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al viernes 26/3 a las 19:30 en la cancha 1; ¿te sirve?"
     },
     {
       "caso": "T0466",
-      "texto": "Hola Manuel, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 18:30 en la cancha 2; ¿te sirve?"
+      "texto": "Hola, Manuel Chingolo. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al sábado 27/3 a las 18:30 en la cancha 2; ¿te sirve?"
     },
     {
       "caso": "T0468",
-      "texto": "Hola Teo, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 19:00 en la cancha 4; ¿te sirve?"
+      "texto": "Hola, Teo Cardenal. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al sábado 27/3 a las 19:00 en la cancha 4; ¿te sirve?"
     },
     {
       "caso": "T0469",
-      "texto": "Hola Ambar, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el viernes 26/3 a las 21:30 en la cancha 3; ¿te sirve?"
+      "texto": "Hola, Ambar Chingolo. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al viernes 26/3 a las 21:30 en la cancha 3; ¿te sirve?"
     },
     {
       "caso": "T0470",
-      "texto": "Hola Franco, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el domingo 28/3 a las 18:30 en la cancha 1; ¿te sirve?"
+      "texto": "Hola, Franco Sauce. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al domingo 28/3 a las 18:30 en la cancha 1; ¿te sirve?"
     }
   ]
 }
@@ -479,32 +479,32 @@ Afectados: 10. Con lugar nuevo: 9. Sin lugar: 0. Ya resueltos por vos: 1.
 1. Walter Lapacho (turno suelto, T0460)
    Era:   miércoles 24/3, 17:00 a 18:30, cancha 3
    Nuevo: viernes 26/3, 15:30 a 17:00, cancha 1
-   Aviso: Hola Walter, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el viernes 26/3 a las 15:30 en la cancha 1; ¿te sirve?
+   Aviso: Hola, Walter Lapacho. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al viernes 26/3 a las 15:30 en la cancha 1; ¿te sirve?
 
 2. Profe Pehuén, grupo de adultos (clase grupal, T0462)
    Era:   miércoles 24/3, 18:00 a 19:30, cancha 1
    Nuevo: sábado 27/3, 18:00 a 19:30, cancha 1
-   Aviso: Hola Profe Pehuén, por la lluvia se suspende la clase del grupo de adultos del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 18:00 en la cancha 1; ¿te sirve?
+   Aviso: Hola, Profe Pehuén y grupo de adultos. Por la lluvia se suspende la clase del miércoles 24/3. Les proponemos pasarla al sábado 27/3 a las 18:00 en la cancha 1; ¿les sirve?
 
 3. Joel Benteveo (turno suelto, T0463)
    Era:   miércoles 24/3, 18:00 a 19:00, cancha 4
    Nuevo: sábado 27/3, 18:00 a 19:00, cancha 4
-   Aviso: Hola Joel, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 18:00 en la cancha 4; ¿te sirve?
+   Aviso: Hola, Joel Benteveo. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al sábado 27/3 a las 18:00 en la cancha 4; ¿te sirve?
 
 4. Zenón Ombú (turno suelto, T0464)
    Era:   miércoles 24/3, 18:30 a 19:30, cancha 3
    Nuevo: sábado 27/3, 18:30 a 19:30, cancha 3
-   Aviso: Hola Zenón, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 18:30 en la cancha 3; ¿te sirve?
+   Aviso: Hola, Zenón Ombú. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al sábado 27/3 a las 18:30 en la cancha 3; ¿te sirve?
 
 5. Xiomara Timbó (turno fijo, T0465)
    Era:   miércoles 24/3, 19:00 a 20:00, cancha 2
    Nuevo: viernes 26/3, 19:30 a 20:30, cancha 1
-   Aviso: Hola Xiomara, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el viernes 26/3 a las 19:30 en la cancha 1; ¿te sirve?
+   Aviso: Hola, Xiomara Timbó. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al viernes 26/3 a las 19:30 en la cancha 1; ¿te sirve?
 
 6. Manuel Chingolo (turno suelto, T0466)
    Era:   miércoles 24/3, 19:30 a 21:00, cancha 4
    Nuevo: sábado 27/3, 18:30 a 20:00, cancha 2
-   Aviso: Hola Manuel, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 18:30 en la cancha 2; ¿te sirve?
+   Aviso: Hola, Manuel Chingolo. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al sábado 27/3 a las 18:30 en la cancha 2; ¿te sirve?
 
 7. Inés Espinillo (turno fijo, T0467)
    Era:   miércoles 24/3, 20:00 a 21:30, cancha 3
@@ -513,17 +513,21 @@ Afectados: 10. Con lugar nuevo: 9. Sin lugar: 0. Ya resueltos por vos: 1.
 8. Teo Cardenal (turno suelto, T0468)
    Era:   miércoles 24/3, 21:00 a 22:00, cancha 1
    Nuevo: sábado 27/3, 19:00 a 20:00, cancha 4
-   Aviso: Hola Teo, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el sábado 27/3 a las 19:00 en la cancha 4; ¿te sirve?
+   Aviso: Hola, Teo Cardenal. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al sábado 27/3 a las 19:00 en la cancha 4; ¿te sirve?
 
 9. Ambar Chingolo (turno fijo, T0469)
    Era:   miércoles 24/3, 21:00 a 22:30, cancha 4
    Nuevo: viernes 26/3, 21:30 a 23:00, cancha 3
-   Aviso: Hola Ambar, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el viernes 26/3 a las 21:30 en la cancha 3; ¿te sirve?
+   Aviso: Hola, Ambar Chingolo. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al viernes 26/3 a las 21:30 en la cancha 3; ¿te sirve?
 
 10. Franco Sauce (turno suelto, T0470)
    Era:   miércoles 24/3, 21:30 a 23:00, cancha 3
    Nuevo: domingo 28/3, 18:30 a 20:00, cancha 1
-   Aviso: Hola Franco, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el domingo 28/3 a las 18:30 en la cancha 1; ¿te sirve?
+   Aviso: Hola, Franco Sauce. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al domingo 28/3 a las 18:30 en la cancha 1; ¿te sirve?
 ````
 
-Modelo claude-sonnet-5-6, 9.8 s, 22999 tokens de entrada y 1360 de salida.
+Modelo claude-sonnet-5-6, 11.3 s, 23138 tokens de entrada y 1472 de salida.
+
+## Decisión
+
+Aprobados: T0460, T0462, T0464.

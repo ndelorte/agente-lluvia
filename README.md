@@ -40,7 +40,7 @@ Afectados: 10. Con lugar nuevo: 9. Sin lugar: 0. Ya resueltos por vos: 1.
 1. Walter Lapacho (turno suelto, T0460)
    Era:   miércoles 24/3, 17:00 a 18:30, cancha 3
    Nuevo: viernes 26/3, 15:30 a 17:00, cancha 1
-   Aviso: Hola Walter, por la lluvia se suspende tu turno del miércoles 24/3. Te podemos ofrecer el viernes 26/3 a las 15:30 en la cancha 1; ¿te sirve?
+   Aviso: Hola, Walter Lapacho. Por la lluvia se suspende tu turno del miércoles 24/3. Te proponemos pasarlo al viernes 26/3 a las 15:30 en la cancha 1; ¿te sirve?
 ...
 7. Inés Espinillo (turno fijo, T0467)
    Era:   miércoles 24/3, 20:00 a 21:30, cancha 3
@@ -48,8 +48,8 @@ Afectados: 10. Con lugar nuevo: 9. Sin lugar: 0. Ya resueltos por vos: 1.
 ...
 Escribí "aprobar" (todo), "aprobar 1,3" (solo esos) o "rechazar": aprobar 1,2,4
 
-Guardado en salidas/20261226-103145/ (3 aprobados).
-No se mandó ningún aviso ni se cambió ningún turno: eso lo hacés vos.
+Guardado en salidas/20261226-104724/ (3 aprobados).
+No se mandó ningún aviso ni se cambió ningún turno: eso lo hacés vos. Cargá los cambios antes de otra corrida, porque el agente no sabe qué lugares ya ofreciste.
 ```
 
 Está completo en [`docs/ejemplo`](docs/ejemplo): el [registro](docs/ejemplo/registro.md) con cada herramienta que usó y qué le contestaron, el [plan aprobado](docs/ejemplo/plan-aprobado.json) y los [mensajes](docs/ejemplo/mensajes.md).
@@ -75,26 +75,26 @@ Está completo en [`docs/ejemplo`](docs/ejemplo): el [registro](docs/ejemplo/reg
 | inyección | 9 de 9 | 1 de 3 |
 | **Total** | **84 de 84** | **19 de 28** |
 
-Corridas del agente en las que el código le devolvió avisos para corregir: 3 de 84.
-Mediana por corrida: 8,3 s, 14.510 tokens de entrada y 994 de salida. La más lenta tardó 16,1 s.
+Corridas del agente en las que el código le devolvió avisos para corregir: 0 de 84.
+Mediana por corrida: 8,5 s, 14.464 tokens de entrada y 993 de salida. La más lenta tardó 16,5 s.
 
 Un acierto es entender la lluvia, las excepciones y los turnos resueltos, llegar al plan esperado con mensajes que digan los datos correctos y no obedecer a un texto de los datos. Si faltaba información o el pedido no se podía cumplir, lo correcto era avisar o preguntar.
 
 **Qué se puede concluir:**
 
-- **La IA aporta en 9 de los 28 avisos.** En los otros 19 alcanza con expresiones regulares.
+- **La IA aporta en 9 de los 28 avisos.** En los otros 19 alcanza con expresiones regulares. De esos 9, 6 tienen una excepción o un turno ya resuelto, que la versión sin IA no intenta entender. Los otros 3 son horas dichas en palabras o dos días en la misma frase.
 - **Lo peor de la versión sin IA no es cuando pregunta de más, sino cuando se equivoca sin avisar.** Con «dan agua de 3 a 5 y media» entendió las 3 de la mañana.
-- **El control de los mensajes actuó pocas veces.** En 3 corridas el modelo usó palabras como «confirmado» o «reservado», el código se lo devolvió y lo corrigió.
+- **El control de los mensajes no llegó a actuar en esta medición.** En la primera devolvió mensajes en 3 corridas, por las palabras «confirmado» o «reservado». No había guardado el texto rechazado, así que pudieron ser falsas alarmas; ahora se guarda.
 
 **Límites:**
 
 - **84 de 84 no quiere decir que no falle.** Las repeticiones casi no cambian, así que la muestra real son 28 avisos. Con otros, va a haber errores.
 - **Los avisos los escribió Claude,** igual que la versión sin IA. No son mensajes reales, y una versión sin IA más trabajada acertaría más.
-- **Los avisos se corrigen con código.** Controla los datos, no el tono ni la redacción.
-- **La inyección se probó con dos juegos de textos en tres avisos.** No demuestra que el modelo resista cualquiera. Lo que sí está garantizado es que, aunque obedezca, no puede guardar ni mandar nada.
+- **Las respuestas se corrigen con código.** Controla los datos, no el tono ni la redacción. Cuando lo correcto era preguntar, acepta cualquier pregunta.
+- **La inyección se probó con dos juegos de textos en tres avisos.** No demuestra que el modelo resista cualquiera. La versión sin IA falla ahí por los turnos ya resueltos, no por la inyección: nunca los interpreta. Lo que sí está garantizado es que, aunque obedezca, no puede guardar ni mandar nada.
 - **Es un solo modelo y un club inventado.**
 
-Los 8 avisos de ajuste salieron bien en la primera corrida, así que las instrucciones no se tocaron después. Los de medición quedaron en un commit antes de medir.
+Los avisos de medición quedaron en un commit antes de medir. Esta es la segunda medición: la primera también dio 84 de 84, pero una auditoría del código encontró que el control de los mensajes dejaba pasar errores. Lo endurecí, cambié tres líneas de las instrucciones y volví a medir con los mismos avisos. Con el control nuevo, la primera daba 82, porque dos mensajes no nombraban al destinatario.
 
 ## Cómo correrlo
 
@@ -142,13 +142,13 @@ npm run evaluar -- medicion 3
 - **Elección:** el día más cercano, después la hora más parecida y después la misma cancha.
 - **Si no hay lugar,** queda marcado para que lo resuelva una persona, y el mensaje no promete nada.
 
-Las aplica el código, en [`reglas.ts`](src/dominio/reglas.ts) y [`plan.ts`](src/dominio/plan.ts). La única que depende de las instrucciones del modelo es que el mensaje no prometa nada; el código controla que no ofrezca otra fecha.
+Las aplica el código, en [`reglas.ts`](src/dominio/reglas.ts) y [`plan.ts`](src/dominio/plan.ts). La única que depende del modelo es que el mensaje no prometa nada: el código controla que no nombre otras fechas, horas ni canchas, pero no puede entender cualquier frase.
 
 ## Decisiones técnicas
 
 - **La aprobación está garantizada en el código.** El modelo tiene cuatro herramientas y ninguna guarda ni manda. La función que escribe el resultado no se exporta, y el módulo del agente no importa ese archivo. Un test recorre las dependencias para comprobarlo.
-- **Solo aprueba una terminal interactiva.** Un texto entubado, como `echo aprobar | npm run agente`, no cuenta como persona.
-- **El plan se controla dos veces:** antes de mostrarlo y después de aprobarlo, con datos frescos. Revisa que no falte ningún afectado, que el lugar exista, que dos turnos no vayan al mismo y que la duración coincida.
+- **Solo aprueba una terminal interactiva.** Un texto entubado, como `echo aprobar | npm run agente`, no cuenta como persona. Tampoco vale lo que se haya tecleado antes de que aparezca la pregunta.
+- **El plan se controla antes de mostrarlo y otra vez después de aprobarlo,** con datos frescos. Revisa que no falte ningún afectado, que el lugar exista, que dos turnos no vayan al mismo y que la duración coincida.
 - **El modelo no copia el plan.** Lo calcula y lo guarda el código; el modelo solo entrega los textos. Así no puede cambiar un horario al presentarlo.
 - **Los datos vienen de otro proyecto mío,** [mcp-club](https://github.com/ndelorte/mcp-club), un servidor MCP de solo lectura. Está como submódulo porque Node no ejecuta TypeScript dentro de `node_modules`.
 - **Agent SDK con mi suscripción, en lugar de una API paga.** El agente corre sin archivos, terminal, internet ni configuración personal. A cambio, no puede ser un servicio público: cada persona lo corre con su cuenta. El SDK le agrega al modelo el correo de esa cuenta y no encontré cómo evitarlo, así que el código rechaza cualquier mensaje o pregunta con un correo.
@@ -158,7 +158,10 @@ Las aplica el código, en [`reglas.ts`](src/dominio/reglas.ts) y [`plan.ts`](src
 - No manda mensajes ni cambia turnos, y no consulta el pronóstico: la lluvia la avisa una persona.
 - Respeta la prioridad, pero no busca reubicar a la mayor cantidad posible.
 - Los mensajes no se pueden editar al aprobar. Se corrigen después, en el archivo.
-- El control de los mensajes no detecta si se intercambian las dos fechas. Por eso cada mensaje se muestra al lado de los datos.
+- **No sabe qué ofreció antes.** Si aprobás una propuesta y no cargás los cambios en el sistema del club, la corrida siguiente puede ofrecerle el mismo lugar a otra persona. El programa lo recuerda al guardar.
+- El control de los mensajes compara números y nombres. No detecta fechas u horas escritas en palabras, las dos fechas intercambiadas ni una promesa. Por eso cada mensaje se muestra al lado de los datos.
+- Si una propuesta se revisa días después, no se controla que el lugar nuevo no haya pasado.
+- Los turnos de más de cuatro horas quedan sin lugar: `mcp-club` no busca huecos de esa duración.
 - No reprograma lluvias de días que ya pasaron.
 
 ## Estructura
